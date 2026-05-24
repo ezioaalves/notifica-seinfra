@@ -22,7 +22,19 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "O app precisa da câmera para fotografar o problema a ser notificado."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O app precisa da localização para registrar onde está o problema notificado."
+        }
+      ]
     ]
   }
 }

@@ -19,6 +19,12 @@ export type FotoComprimida = {
   dimensoes: { width: number; height: number };
 };
 
+export type Localizacao = {
+  latitude: number;
+  longitude: number;
+  precisao: number;
+};
+
 export type Categoria = 'buraco' | 'iluminacao' | 'esgoto' | 'limpeza' | 'animais' | 'outros';
 
 // String crua vinda do servidor (ADR-06). Único valor local: 'Aguardando envio'.

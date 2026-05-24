@@ -5,6 +5,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
 import { theme } from '../theme';
 import { comprimirImagem } from '../services/imagem';
+import { obterLocalizacao } from '../services/localizacao';
 import { useNotificacaoEmConstrucao } from '../contexts/NotificacaoEmConstrucaoContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Camera'>;
@@ -14,7 +15,7 @@ export function Camera({ navigation, route }: Props) {
   const cameraRef                       = useRef<CameraView>(null);
   const [permissao, solicitarPermissao] = useCameraPermissions();
   const [capturando, setCapturando]     = useState(false);
-  const { setCategoria, adicionarFoto } = useNotificacaoEmConstrucao();
+  const { setCategoria, adicionarFoto, setLocalizacao } = useNotificacaoEmConstrucao();
 
   useEffect(() => {
     async function pedirPermissao() {
@@ -36,9 +37,14 @@ export function Camera({ navigation, route }: Props) {
     setCapturando(true);
     try {
       const foto = await cameraRef.current.takePictureAsync({ quality: 1 });
-      const comprimida = await comprimirImagem(foto.uri);
+      const [comprimida, localizacao] = await Promise.all([
+        comprimirImagem(foto.uri),
+        obterLocalizacao(),
+      ]);
+      if (localizacao === null) return; // alerta já foi mostrado pelo serviço
       setCategoria(categoria);
       adicionarFoto(comprimida);
+      setLocalizacao(localizacao);
       navigation.replace('Envio');
     } catch {
       Alert.alert('Erro', 'Não foi possível tirar a foto. Tente novamente.');

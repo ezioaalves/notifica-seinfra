@@ -1,8 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Categoria, FotoComprimida } from '../types';
-
-type Localizacao = { latitude: number; longitude: number };
+import type { Categoria, FotoComprimida, Localizacao } from '../types';
 
 type Estado = {
   categoria: Categoria | null;
