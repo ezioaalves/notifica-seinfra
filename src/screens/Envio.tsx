@@ -2,21 +2,22 @@ import { View, Text, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
 import { BotaoPrimario } from '../components/BotaoPrimario';
+import { useNotificacaoEmConstrucao } from '../contexts/NotificacaoEmConstrucaoContext';
 import { theme } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Envio'>;
 
-export function Envio({ navigation, route }: Props) {
-  const { categoria, fotoUri } = route.params;
+export function Envio({ navigation }: Props) {
+  const { categoria, fotos } = useNotificacaoEmConstrucao();
 
   return (
     <View style={styles.container}>
       <Text style={styles.nome}>Envio</Text>
       <Text style={styles.param}>categoria: {categoria}</Text>
-      <Text style={styles.param}>foto: {fotoUri}</Text>
+      <Text style={styles.param}>{fotos.length} foto(s)</Text>
       <BotaoPrimario
         label="Mais fotos"
-        onPress={() => navigation.navigate('MaisFotos', { fotos: [fotoUri] })}
+        onPress={() => navigation.navigate('MaisFotos')}
       />
       <BotaoPrimario
         label="Adicionar descrição"

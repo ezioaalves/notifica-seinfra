@@ -5,16 +5,18 @@ export type RootStackParamList = {
   TermoDeUso: undefined;
   Inicial: undefined;
   Camera: { categoria: Categoria };
-  Envio: {
-    categoria: Categoria;
-    fotoUri: string;
-    localizacao: { latitude: number; longitude: number };
-  };
-  MaisFotos: { fotos: string[] };
+  Envio: undefined;       // dados via NotificacaoEmConstrucaoContext
+  MaisFotos: undefined;   // dados via NotificacaoEmConstrucaoContext
   Descricao: undefined;
   ConfirmacaoEnviada: { id: number };
   ConfirmacaoOffline: undefined;
   NotificacoesRegistradas: undefined;
+};
+
+export type FotoComprimida = {
+  uri: string;
+  tamanhoBytes: number;
+  dimensoes: { width: number; height: number };
 };
 
 export type Categoria = 'buraco' | 'iluminacao' | 'esgoto' | 'limpeza' | 'animais' | 'outros';

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -12,16 +12,18 @@ import {
 
 import type { RootStackParamList } from './src/types';
 import { theme } from './src/theme';
+import { obterTermoAceito } from './src/utils/storage';
 
-import { TermoDeUso }             from './src/screens/TermoDeUso';
-import { Inicial }                from './src/screens/Inicial';
-import { Camera }                 from './src/screens/Camera';
-import { Envio }                  from './src/screens/Envio';
-import { MaisFotos }              from './src/screens/MaisFotos';
-import { Descricao }              from './src/screens/Descricao';
-import { ConfirmacaoEnviada }     from './src/screens/ConfirmacaoEnviada';
-import { ConfirmacaoOffline }     from './src/screens/ConfirmacaoOffline';
+import { TermoDeUso }              from './src/screens/TermoDeUso';
+import { Inicial }                 from './src/screens/Inicial';
+import { Camera }                  from './src/screens/Camera';
+import { Envio }                   from './src/screens/Envio';
+import { MaisFotos }               from './src/screens/MaisFotos';
+import { Descricao }               from './src/screens/Descricao';
+import { ConfirmacaoEnviada }      from './src/screens/ConfirmacaoEnviada';
+import { ConfirmacaoOffline }      from './src/screens/ConfirmacaoOffline';
 import { NotificacoesRegistradas } from './src/screens/NotificacoesRegistradas';
+import { NotificacaoEmConstrucaoProvider } from './src/contexts/NotificacaoEmConstrucaoContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,12 +31,23 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold });
+  const [termoVerificado, setTermoVerificado] = useState(false);
+  const [termoAceito, setTermoAceito]         = useState(false);
 
   useEffect(() => {
-    if (fontsLoaded) SplashScreen.hideAsync();
-  }, [fontsLoaded]);
+    obterTermoAceito()
+      .then(aceito => {
+        setTermoAceito(aceito);
+        setTermoVerificado(true);
+      })
+      .catch(() => setTermoVerificado(true)); // em caso de erro, mostra o termo
+  }, []);
 
-  if (!fontsLoaded) {
+  useEffect(() => {
+    if (fontsLoaded && termoVerificado) SplashScreen.hideAsync();
+  }, [fontsLoaded, termoVerificado]);
+
+  if (!fontsLoaded || !termoVerificado) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator color={theme.cores.primaria} size="large" />
@@ -43,9 +56,10 @@ export default function App() {
   }
 
   return (
+    <NotificacaoEmConstrucaoProvider>
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="TermoDeUso"
+        initialRouteName={termoAceito ? 'Inicial' : 'TermoDeUso'}
         screenOptions={{ headerShown: false }}
       >
         <Stack.Screen name="TermoDeUso"              component={TermoDeUso} />
@@ -59,6 +73,7 @@ export default function App() {
         <Stack.Screen name="NotificacoesRegistradas" component={NotificacoesRegistradas} />
       </Stack.Navigator>
     </NavigationContainer>
+    </NotificacaoEmConstrucaoProvider>
   );
 }
 

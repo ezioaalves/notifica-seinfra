@@ -2,12 +2,13 @@ import { View, Text, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
 import { BotaoPrimario } from '../components/BotaoPrimario';
+import { useNotificacaoEmConstrucao } from '../contexts/NotificacaoEmConstrucaoContext';
 import { theme } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MaisFotos'>;
 
-export function MaisFotos({ navigation, route }: Props) {
-  const { fotos } = route.params;
+export function MaisFotos({ navigation }: Props) {
+  const { fotos } = useNotificacaoEmConstrucao();
 
   return (
     <View style={styles.container}>

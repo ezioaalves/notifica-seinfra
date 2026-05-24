@@ -1,50 +1,112 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { View, Pressable, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
-import { BotaoPrimario } from '../components/BotaoPrimario';
 import { theme } from '../theme';
+import { comprimirImagem } from '../services/imagem';
+import { useNotificacaoEmConstrucao } from '../contexts/NotificacaoEmConstrucaoContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Camera'>;
 
 export function Camera({ navigation, route }: Props) {
   const { categoria } = route.params;
+  const cameraRef                       = useRef<CameraView>(null);
+  const [permissao, solicitarPermissao] = useCameraPermissions();
+  const [capturando, setCapturando]     = useState(false);
+  const { setCategoria, adicionarFoto } = useNotificacaoEmConstrucao();
+
+  useEffect(() => {
+    async function pedirPermissao() {
+      const resultado = await solicitarPermissao();
+      if (!resultado.granted) {
+        Alert.alert(
+          'Câmera bloqueada',
+          'Permita o acesso à câmera nas configurações do celular.',
+          [{ text: 'OK', onPress: () => navigation.goBack() }],
+        );
+      }
+    }
+    pedirPermissao();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function tirarFoto() {
+    if (!cameraRef.current || capturando) return;
+    setCapturando(true);
+    try {
+      const foto = await cameraRef.current.takePictureAsync({ quality: 1 });
+      const comprimida = await comprimirImagem(foto.uri);
+      setCategoria(categoria);
+      adicionarFoto(comprimida);
+      navigation.replace('Envio');
+    } catch {
+      Alert.alert('Erro', 'Não foi possível tirar a foto. Tente novamente.');
+    } finally {
+      setCapturando(false);
+    }
+  }
+
+  if (!permissao?.granted) {
+    return <View style={styles.tela} />;
+  }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.nome}>Camera</Text>
-      <Text style={styles.param}>categoria: {categoria}</Text>
-      <BotaoPrimario
-        label="[Tirar foto] → Envio"
-        onPress={() =>
-          navigation.navigate('Envio', {
-            categoria,
-            fotoUri: 'placeholder://foto.jpg',
-            localizacao: { latitude: -6.111, longitude: -38.208 },
-          })
-        }
-      />
+    <View style={styles.tela}>
+      <CameraView ref={cameraRef} style={styles.camera} facing="back" />
+      <View style={styles.controles}>
+        <Pressable
+          style={[styles.botaoCaptura, capturando && styles.desabilitado]}
+          onPress={tirarFoto}
+          disabled={capturando}
+          accessibilityRole="button"
+          accessibilityLabel="Tirar foto"
+        >
+          {capturando
+            ? <ActivityIndicator color={theme.cores.primaria} size="large" />
+            : <View style={styles.botaoCapturaInterno} />
+          }
+        </Pressable>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  tela: {
     flex: 1,
-    backgroundColor: theme.cores.fundo,
+    backgroundColor: '#000',
+  },
+  camera: {
+    flex: 1,
+  },
+  controles: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 120,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: theme.espacamento.lg,
-    gap: theme.espacamento.md,
+    backgroundColor: 'rgba(0,0,0,0.4)',
   },
-  nome: {
-    fontSize: theme.fontes.titulo.size,
-    fontWeight: theme.fontes.titulo.weight,
-    fontFamily: 'Inter_700Bold',
-    color: theme.cores.primaria,
+  botaoCaptura: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  param: {
-    fontSize: theme.fontes.corpo.size,
-    fontFamily: 'Inter_400Regular',
-    color: theme.cores.textoSuave,
+  desabilitado: {
+    opacity: 0.5,
+  },
+  botaoCapturaInterno: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 3,
+    borderColor: '#CCCCCC',
   },
 });
