@@ -1,0 +1,35 @@
+import type { Timestamp } from 'firebase/firestore';
+
+export type Categoria = 'buraco' | 'iluminacao' | 'esgoto' | 'limpeza' | 'animais' | 'outros';
+
+// String crua vinda do servidor (ADR-06). Único valor local: 'Aguardando envio'.
+export type Status = string;
+
+// Documento na coleção `notificacoes` do Firestore (arquitetura seção 3.1)
+export type Notificacao = {
+  id: number;
+  uid: string;
+  categoria: Categoria;
+  descricao: string;
+  audio_url?: string;
+  fotos: string[];
+  localizacao: { latitude: number; longitude: number };
+  status: Status;
+  criada_em: Timestamp;
+  atualizada_em: Timestamp;
+};
+
+// Notificação em fila offline no AsyncStorage (arquitetura seção 5.4 + ADR-07)
+// Mídia em base64 porque ainda não foi enviada ao Storage.
+// ID é null até o envio ser confirmado.
+export type NotificacaoLocal = {
+  id: null;
+  uid: string;
+  categoria: Categoria;
+  descricao: string;
+  audio_base64?: string;
+  fotos_base64: string[];
+  localizacao: { latitude: number; longitude: number };
+  status: 'Aguardando envio';
+  criada_em: string; // ISO string — Timestamp não disponível offline
+};
