@@ -11,7 +11,7 @@ import { useNotificacaoEmConstrucao } from '../contexts/NotificacaoEmConstrucaoC
 type Props = NativeStackScreenProps<RootStackParamList, 'Camera'>;
 
 export function Camera({ navigation, route }: Props) {
-  const { categoria } = route.params;
+  const { categoria, modoAdicionar } = route.params;
   const cameraRef                       = useRef<CameraView>(null);
   const [permissao, solicitarPermissao] = useCameraPermissions();
   const [capturando, setCapturando]     = useState(false);
@@ -37,15 +37,22 @@ export function Camera({ navigation, route }: Props) {
     setCapturando(true);
     try {
       const foto = await cameraRef.current.takePictureAsync({ quality: 1 });
-      const [comprimida, localizacao] = await Promise.all([
-        comprimirImagem(foto.uri),
-        obterLocalizacao(),
-      ]);
-      if (localizacao === null) return; // alerta já foi mostrado pelo serviço
-      setCategoria(categoria);
-      adicionarFoto(comprimida);
-      setLocalizacao(localizacao);
-      navigation.replace('Envio');
+      if (modoAdicionar) {
+        // Localização já está no contexto; só comprime e adiciona
+        const comprimida = await comprimirImagem(foto.uri);
+        adicionarFoto(comprimida);
+        navigation.goBack();
+      } else {
+        const [comprimida, localizacao] = await Promise.all([
+          comprimirImagem(foto.uri),
+          obterLocalizacao(),
+        ]);
+        if (localizacao === null) return; // alerta já foi mostrado pelo serviço
+        setCategoria(categoria);
+        adicionarFoto(comprimida);
+        setLocalizacao(localizacao);
+        navigation.replace('Envio');
+      }
     } catch {
       Alert.alert('Erro', 'Não foi possível tirar a foto. Tente novamente.');
     } finally {

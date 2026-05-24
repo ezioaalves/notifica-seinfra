@@ -1,4 +1,5 @@
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
 import { BotaoPrimario } from '../components/BotaoPrimario';
@@ -16,6 +17,8 @@ const PARAGRAFOS = [
 ];
 
 export function TermoDeUso({ navigation }: Props) {
+  const insets = useSafeAreaInsets();
+
   async function aceitar() {
     await marcarTermoAceito();
     navigation.replace('Inicial');
@@ -34,7 +37,7 @@ export function TermoDeUso({ navigation }: Props) {
         ))}
       </ScrollView>
 
-      <View style={styles.rodape}>
+      <View style={[styles.rodape, { paddingBottom: insets.bottom + theme.espacamento.xl }]}>
         <BotaoPrimario
           label="Concordo e continuar"
           onPress={aceitar}
@@ -72,7 +75,6 @@ const styles = StyleSheet.create({
   },
   rodape: {
     padding: theme.espacamento.lg,
-    paddingBottom: theme.espacamento.xl,
     borderTopWidth: 1,
     borderTopColor: theme.cores.borda,
     backgroundColor: theme.cores.fundo,

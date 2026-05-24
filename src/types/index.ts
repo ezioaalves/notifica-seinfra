@@ -4,7 +4,7 @@ import type { Timestamp } from 'firebase/firestore';
 export type RootStackParamList = {
   TermoDeUso: undefined;
   Inicial: undefined;
-  Camera: { categoria: Categoria };
+  Camera: { categoria: Categoria; modoAdicionar?: boolean };
   Envio: undefined;       // dados via NotificacaoEmConstrucaoContext
   MaisFotos: undefined;   // dados via NotificacaoEmConstrucaoContext
   Descricao: undefined;

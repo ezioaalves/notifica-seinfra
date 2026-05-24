@@ -3,6 +3,7 @@ import {
   View, Text, TextInput, Pressable,
   StyleSheet, Alert, Linking,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
 import { BotaoPrimario } from '../components/BotaoPrimario';
@@ -21,6 +22,7 @@ function formatarTempo(s: number): string {
 }
 
 export function Descricao({ navigation }: Props) {
+  const insets = useSafeAreaInsets();
   const { descricao, audioUri, setDescricao, setAudio } = useNotificacaoEmConstrucao();
 
   const [texto, setTexto]       = useState(descricao);
@@ -136,7 +138,7 @@ export function Descricao({ navigation }: Props) {
         </Text>
       )}
 
-      <View style={styles.botoes}>
+      <View style={[styles.botoes, { paddingBottom: insets.bottom + theme.espacamento.xl }]}>
         <Pressable
           style={[styles.botaoAudio, gravando && styles.botaoAudioGravando]}
           onPress={handleBotaoAudio}
@@ -215,7 +217,6 @@ const styles = StyleSheet.create({
   },
   botoes: {
     padding: theme.espacamento.lg,
-    paddingBottom: theme.espacamento.xl,
     gap: theme.espacamento.md,
     borderTopWidth: 1,
     borderTopColor: theme.cores.borda,
