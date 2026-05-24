@@ -3,15 +3,15 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
-    "expo": "~56.0.4",
-    "expo-status-bar": "~56.0.4",
+    "expo": "~55.0.26",
+    "expo-status-bar": "~55.0.6",
     "firebase": "^12.13.0",
-    "react": "19.2.3",
-    "react-native": "0.85.3"
+    "react": "19.2.0",
+    "react-native": "0.83.6"
   },
   "devDependencies": {
-    "@types/react": "~19.2.2",
-    "typescript": "~6.0.3"
+    "@types/react": "~19.2.10",
+    "typescript": "~5.9.2"
   },
   "scripts": {
     "start": "expo start",
