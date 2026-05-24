@@ -1,66 +1,91 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
-import { signInAnonymously } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
-import { auth, db } from './src/firebase';
+import * as SplashScreen from 'expo-splash-screen';
+import {
+  useFonts,
+  Inter_400Regular,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from '@expo-google-fonts/inter';
+import { BotaoPrimario } from './src/components/BotaoPrimario';
+import { theme } from './src/theme';
 
-type TesteDoc = {
-  mensagem: string;
-  timestamp: number;
-};
-
-async function inicializarETestar(): Promise<string> {
-  const credencial = await signInAnonymously(auth);
-  const uid = credencial.user.uid;
-
-  const ref = doc(db, 'teste', 'doc1');
-  await setDoc(ref, { mensagem: 'passo 1 ok', timestamp: Date.now() } satisfies TesteDoc);
-
-  const snap = await getDoc(ref);
-  const dados = snap.data() as TesteDoc;
-
-  return `UID: ${uid.slice(0, 8)}...\nFirestore: "${dados.mensagem}"`;
-}
+SplashScreen.preventAutoHideAsync();
 
 export default function App() {
-  const [status, setStatus] = useState<string>('Conectando ao Firebase...');
+  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold });
 
   useEffect(() => {
-    inicializarETestar()
-      .then(setStatus)
-      .catch((erro: unknown) => {
-        const msg = erro instanceof Error ? erro.message : String(erro);
-        setStatus(`Erro: ${msg}`);
-      });
-  }, []);
+    if (fontsLoaded) SplashScreen.hideAsync();
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color={theme.cores.primaria} size="large" />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>Notifica SEINFRA</Text>
-      <Text style={styles.resultado}>{status}</Text>
+      <Text style={styles.subtitulo}>Teste de componentes — passo 2</Text>
+
+      <View style={styles.secao}>
+        <Text style={styles.legenda}>Botão padrão · 56 dp</Text>
+        <BotaoPrimario label="Enviar notificação" onPress={() => {}} />
+      </View>
+
+      <View style={styles.secao}>
+        <Text style={styles.legenda}>Botão grande · 72 dp</Text>
+        <BotaoPrimario label="Enviar notificação" onPress={() => {}} tamanho="grande" />
+      </View>
+
+      <View style={styles.secao}>
+        <Text style={styles.legenda}>Desabilitado</Text>
+        <BotaoPrimario label="Botão desabilitado" onPress={() => {}} disabled />
+      </View>
+
       <StatusBar style="auto" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  loading: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: theme.cores.fundo,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
+  },
+  container: {
+    flex: 1,
+    backgroundColor: theme.cores.fundo,
+    paddingHorizontal: theme.espacamento.lg,
+    paddingTop: 64,
+    gap: theme.espacamento.xl,
   },
   titulo: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 16,
+    fontSize: theme.fontes.titulo.size,
+    fontWeight: theme.fontes.titulo.weight,
+    fontFamily: 'Inter_700Bold',
+    color: theme.cores.texto,
   },
-  resultado: {
-    fontSize: 14,
-    textAlign: 'center',
-    color: '#555',
-    lineHeight: 22,
+  subtitulo: {
+    fontSize: theme.fontes.pequena.size,
+    fontWeight: theme.fontes.pequena.weight,
+    fontFamily: 'Inter_400Regular',
+    color: theme.cores.textoSuave,
+    marginTop: -theme.espacamento.xl + theme.espacamento.sm,
+  },
+  secao: {
+    gap: theme.espacamento.sm,
+  },
+  legenda: {
+    fontSize: theme.fontes.pequena.size,
+    fontFamily: 'Inter_400Regular',
+    color: theme.cores.textoSuave,
   },
 });
