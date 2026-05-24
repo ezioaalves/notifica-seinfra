@@ -25,6 +25,11 @@ export type Localizacao = {
   precisao: number;
 };
 
+export type GravacaoResultado = {
+  uri: string;
+  duracaoMs: number;
+};
+
 export type Categoria = 'buraco' | 'iluminacao' | 'esgoto' | 'limpeza' | 'animais' | 'outros';
 
 // String crua vinda do servidor (ADR-06). Único valor local: 'Aguardando envio'.

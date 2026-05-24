@@ -6,6 +6,7 @@ type Estado = {
   categoria: Categoria | null;
   fotos: FotoComprimida[];
   descricao: string;
+  audioUri: string | null;
   localizacao: Localizacao | null;
 };
 
@@ -14,6 +15,7 @@ type ContextValue = Estado & {
   adicionarFoto:  (f: FotoComprimida)  => void;
   removerFoto:    (uri: string)        => void;
   setDescricao:   (d: string)          => void;
+  setAudio:       (uri: string | null) => void;
   setLocalizacao: (l: Localizacao)     => void;
   resetar:        ()                   => void;
 };
@@ -22,6 +24,7 @@ const INICIAL: Estado = {
   categoria: null,
   fotos: [],
   descricao: '',
+  audioUri: null,
   localizacao: null,
 };
 
@@ -36,6 +39,7 @@ export function NotificacaoEmConstrucaoProvider({ children }: { children: ReactN
     adicionarFoto:  (foto)         => setEstado(e => ({ ...e, fotos: [...e.fotos, foto] })),
     removerFoto:    (uri)          => setEstado(e => ({ ...e, fotos: e.fotos.filter(f => f.uri !== uri) })),
     setDescricao:   (descricao)    => setEstado(e => ({ ...e, descricao })),
+    setAudio:       (audioUri)     => setEstado(e => ({ ...e, audioUri })),
     setLocalizacao: (localizacao)  => setEstado(e => ({ ...e, localizacao })),
     resetar:        ()             => setEstado(INICIAL),
   };

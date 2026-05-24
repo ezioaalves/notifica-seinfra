@@ -34,6 +34,12 @@
         {
           "locationWhenInUsePermission": "O app precisa da localização para registrar onde está o problema notificado."
         }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "O app precisa do microfone para gravar o áudio descrevendo o problema."
+        }
       ]
     ]
   }

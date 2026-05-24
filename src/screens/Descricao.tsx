@@ -1,33 +1,242 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  View, Text, TextInput, Pressable,
+  StyleSheet, Alert, Linking,
+} from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
 import { BotaoPrimario } from '../components/BotaoPrimario';
+import { useNotificacaoEmConstrucao } from '../contexts/NotificacaoEmConstrucaoContext';
+import { iniciarGravacao, pararGravacao } from '../services/audio';
 import { theme } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Descricao'>;
 
+const LIMITE_TEXTO   = 500;
+const LIMITE_AUDIO_S = 60;
+const PLACEHOLDER    = 'Escreva mais detalhes sobre o problema...';
+
+function formatarTempo(s: number): string {
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
 export function Descricao({ navigation }: Props) {
+  const { descricao, audioUri, setDescricao, setAudio } = useNotificacaoEmConstrucao();
+
+  const [texto, setTexto]       = useState(descricao);
+  const [gravando, setGravando] = useState(false);
+  const [segundos, setSegundos] = useState(0);
+
+  const timerRef    = useRef<ReturnType<typeof setInterval> | null>(null);
+  const autoStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current)    clearInterval(timerRef.current);
+      if (autoStopRef.current) clearTimeout(autoStopRef.current);
+    };
+  }, []);
+
+  async function encerrarGravacao() {
+    if (timerRef.current)    { clearInterval(timerRef.current);   timerRef.current    = null; }
+    if (autoStopRef.current) { clearTimeout(autoStopRef.current); autoStopRef.current = null; }
+    setGravando(false);
+    try {
+      const resultado = await pararGravacao();
+      setAudio(resultado.uri);
+    } catch { /* ignore */ }
+  }
+
+  async function comecarGravacao() {
+    try {
+      await iniciarGravacao();
+    } catch {
+      Alert.alert(
+        'Microfone bloqueado',
+        'Permita o acesso ao microfone nas configurações do celular.',
+        [
+          { text: 'Agora não', style: 'cancel' },
+          { text: 'Abrir configurações', onPress: () => Linking.openSettings() },
+        ],
+      );
+      return;
+    }
+    setGravando(true);
+    setSegundos(0);
+    timerRef.current    = setInterval(() => setSegundos(s => s + 1), 1000);
+    autoStopRef.current = setTimeout(encerrarGravacao, LIMITE_AUDIO_S * 1_000);
+  }
+
+  function handleBotaoAudio() {
+    if (gravando) {
+      encerrarGravacao();
+      return;
+    }
+    if (audioUri) {
+      Alert.alert(
+        'Regravar áudio',
+        'Isso vai apagar o áudio anterior. Quer continuar?',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Sim, gravar novo', onPress: comecarGravacao },
+        ],
+      );
+      return;
+    }
+    Alert.alert(
+      'Gravar áudio',
+      'Você pode gravar um áudio de até 60 segundos descrevendo o problema.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Gravar', onPress: comecarGravacao },
+      ],
+    );
+  }
+
+  function handleOK() {
+    setDescricao(texto.trim());
+    navigation.goBack();
+  }
+
+  const labelAudio = gravando
+    ? `Parar gravação  ${formatarTempo(segundos)}`
+    : audioUri ? 'Regravar áudio' : 'Gravar áudio';
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.nome}>Descricao</Text>
-      <BotaoPrimario label="OK → volta para Envio" onPress={() => navigation.goBack()} />
+    <View style={styles.tela}>
+      <View style={styles.header}>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          style={styles.voltar}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+        >
+          <Text style={styles.voltarTexto}>‹</Text>
+        </Pressable>
+        <Text style={styles.headerTitulo}>Adicionar descrição</Text>
+      </View>
+
+      <View style={styles.inputWrapper}>
+        <TextInput
+          style={styles.input}
+          value={texto}
+          onChangeText={t => setTexto(t.slice(0, LIMITE_TEXTO))}
+          placeholder={PLACEHOLDER}
+          placeholderTextColor={theme.cores.textoSuave}
+          multiline
+          textAlignVertical="top"
+          maxLength={LIMITE_TEXTO}
+        />
+        <Text style={styles.contador}>{texto.length}/{LIMITE_TEXTO}</Text>
+      </View>
+
+      {(gravando || audioUri) && (
+        <Text style={[styles.statusAudio, gravando && styles.statusGravando]}>
+          {gravando ? `● Gravando...  ${formatarTempo(segundos)}` : '✓ Áudio gravado'}
+        </Text>
+      )}
+
+      <View style={styles.botoes}>
+        <Pressable
+          style={[styles.botaoAudio, gravando && styles.botaoAudioGravando]}
+          onPress={handleBotaoAudio}
+          accessibilityRole="button"
+        >
+          <Text style={[styles.botaoAudioTexto, gravando && styles.botaoAudioTextoGravando]}>
+            {labelAudio}
+          </Text>
+        </Pressable>
+
+        <BotaoPrimario label="OK" onPress={handleOK} tamanho="grande" />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  tela: {
     flex: 1,
     backgroundColor: theme.cores.fundo,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: theme.cores.primaria,
+    paddingHorizontal: theme.espacamento.md,
+    paddingTop: theme.espacamento.xl,
+    paddingBottom: theme.espacamento.md,
+    gap: theme.espacamento.sm,
+  },
+  voltar: {
+    padding: theme.espacamento.sm,
+  },
+  voltarTexto: {
+    fontSize: 32,
+    color: '#FFFFFF',
+    lineHeight: 34,
+  },
+  headerTitulo: {
+    fontSize: theme.fontes.subtitulo.size,
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+  },
+  inputWrapper: {
+    flex: 1,
+    margin: theme.espacamento.lg,
+    borderWidth: 1,
+    borderColor: theme.cores.borda,
+    borderRadius: theme.raio.padrao,
+    overflow: 'hidden',
+  },
+  input: {
+    flex: 1,
+    padding: theme.espacamento.md,
+    fontSize: theme.fontes.corpo.size,
+    fontFamily: 'Inter_400Regular',
+    color: theme.cores.texto,
+  },
+  contador: {
+    textAlign: 'right',
+    paddingHorizontal: theme.espacamento.md,
+    paddingBottom: theme.espacamento.sm,
+    fontSize: theme.fontes.pequena.size,
+    fontFamily: 'Inter_400Regular',
+    color: theme.cores.textoSuave,
+  },
+  statusAudio: {
+    marginHorizontal: theme.espacamento.lg,
+    marginBottom: theme.espacamento.sm,
+    fontSize: theme.fontes.corpo.size,
+    fontFamily: 'Inter_400Regular',
+    color: theme.cores.sucesso,
+  },
+  statusGravando: {
+    color: theme.cores.alerta,
+  },
+  botoes: {
+    padding: theme.espacamento.lg,
+    paddingBottom: theme.espacamento.xl,
+    gap: theme.espacamento.md,
+    borderTopWidth: 1,
+    borderTopColor: theme.cores.borda,
+  },
+  botaoAudio: {
+    height: theme.alturas.botao,
+    borderWidth: 2,
+    borderColor: theme.cores.primaria,
+    borderRadius: theme.raio.padrao,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: theme.espacamento.lg,
-    gap: theme.espacamento.md,
   },
-  nome: {
-    fontSize: theme.fontes.titulo.size,
-    fontWeight: theme.fontes.titulo.weight,
-    fontFamily: 'Inter_700Bold',
+  botaoAudioGravando: {
+    borderColor: theme.cores.alerta,
+  },
+  botaoAudioTexto: {
+    fontSize: theme.fontes.botao.size,
+    fontFamily: 'Inter_600SemiBold',
     color: theme.cores.primaria,
+  },
+  botaoAudioTextoGravando: {
+    color: theme.cores.alerta,
   },
 });
