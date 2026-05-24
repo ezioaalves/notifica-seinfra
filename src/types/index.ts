@@ -1,5 +1,22 @@
 import type { Timestamp } from 'firebase/firestore';
 
+// Parâmetros de cada tela na stack de navegação
+export type RootStackParamList = {
+  TermoDeUso: undefined;
+  Inicial: undefined;
+  Camera: { categoria: Categoria };
+  Envio: {
+    categoria: Categoria;
+    fotoUri: string;
+    localizacao: { latitude: number; longitude: number };
+  };
+  MaisFotos: { fotos: string[] };
+  Descricao: undefined;
+  ConfirmacaoEnviada: { id: number };
+  ConfirmacaoOffline: undefined;
+  NotificacoesRegistradas: undefined;
+};
+
 export type Categoria = 'buraco' | 'iluminacao' | 'esgoto' | 'limpeza' | 'animais' | 'outros';
 
 // String crua vinda do servidor (ADR-06). Único valor local: 'Aguardando envio'.
