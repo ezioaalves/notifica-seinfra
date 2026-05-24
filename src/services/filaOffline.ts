@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { readAsStringAsync, EncodingType } from 'expo-file-system/legacy';
+import {
+  readAsStringAsync, writeAsStringAsync, deleteAsync, cacheDirectory, EncodingType,
+} from 'expo-file-system/legacy';
 import {
   doc, getDoc, setDoc, runTransaction, serverTimestamp,
 } from 'firebase/firestore';
@@ -71,11 +73,20 @@ async function obterProximoId(): Promise<number> {
 }
 
 async function uploadBase64(base64: string, caminho: string, mimeType: string): Promise<string> {
-  const resposta = await fetch(`data:${mimeType};base64,${base64}`);
-  const blob = await resposta.blob();
-  const arquivoRef = ref(storage, caminho);
-  await uploadBytes(arquivoRef, blob);
-  return getDownloadURL(arquivoRef);
+  // fetch('data:...') não é suportado pelo React Native — escreve em arquivo
+  // temporário e usa o padrão fetch(fileUri).blob() que funciona nativamente.
+  const ext = mimeType === 'image/jpeg' ? '.jpg' : '.m4a';
+  const tempUri = `${cacheDirectory ?? ''}temp_${Math.random().toString(36).slice(2)}${ext}`;
+  await writeAsStringAsync(tempUri, base64, { encoding: EncodingType.Base64 });
+  try {
+    const resposta = await fetch(tempUri);
+    const blob = await resposta.blob();
+    const arquivoRef = ref(storage, caminho);
+    await uploadBytes(arquivoRef, blob);
+    return getDownloadURL(arquivoRef);
+  } finally {
+    deleteAsync(tempUri, { idempotent: true }).catch(() => {});
+  }
 }
 
 async function enviarItem(item: NotificacaoLocal): Promise<void> {

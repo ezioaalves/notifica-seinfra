@@ -73,9 +73,11 @@ export function Envio({ navigation }: Props) {
       navigation.replace('ConfirmacaoOffline');
     } catch (e) {
       setEnviando(false);
-      if (e instanceof FilaCheiaError) {
+      const filaCheia =
+        e instanceof FilaCheiaError || (e as Error)?.name === 'FilaCheiaError';
+      if (filaCheia) {
         Alert.alert(
-          '',
+          'Muitas notificações offline',
           'Você já enviou muitas notificações offline. Aguarde o envio da fila. Caso esteja tendo problemas, contate a SEINFRA.',
           [{ text: 'OK', onPress: () => navigation.reset({ index: 0, routes: [{ name: 'Inicial' }] }) }],
         );
