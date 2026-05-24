@@ -13,6 +13,8 @@ import {
 import type { RootStackParamList } from './src/types';
 import { theme } from './src/theme';
 import { obterTermoAceito } from './src/utils/storage';
+import { auth } from './src/firebase';
+import { signInAnonymously } from 'firebase/auth';
 
 import { TermoDeUso }              from './src/screens/TermoDeUso';
 import { Inicial }                 from './src/screens/Inicial';
@@ -33,6 +35,7 @@ export default function App() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold });
   const [termoVerificado, setTermoVerificado] = useState(false);
   const [termoAceito, setTermoAceito]         = useState(false);
+  const [authPronto, setAuthPronto]           = useState(false);
 
   useEffect(() => {
     obterTermoAceito()
@@ -40,14 +43,25 @@ export default function App() {
         setTermoAceito(aceito);
         setTermoVerificado(true);
       })
-      .catch(() => setTermoVerificado(true)); // em caso de erro, mostra o termo
+      .catch(() => setTermoVerificado(true));
   }, []);
 
   useEffect(() => {
-    if (fontsLoaded && termoVerificado) SplashScreen.hideAsync();
-  }, [fontsLoaded, termoVerificado]);
+    // Se já há sessão persistida, currentUser é não-nulo imediatamente
+    if (auth.currentUser) {
+      setAuthPronto(true);
+      return;
+    }
+    signInAnonymously(auth)
+      .then(() => setAuthPronto(true))
+      .catch(() => setAuthPronto(true)); // falha de rede: deixa prosseguir (envio falhará depois)
+  }, []);
 
-  if (!fontsLoaded || !termoVerificado) {
+  useEffect(() => {
+    if (fontsLoaded && termoVerificado && authPronto) SplashScreen.hideAsync();
+  }, [fontsLoaded, termoVerificado, authPronto]);
+
+  if (!fontsLoaded || !termoVerificado || !authPronto) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator color={theme.cores.primaria} size="large" />

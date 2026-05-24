@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, Animated, StyleSheet } from 'react-native';
+import { View, Text, Animated, ActivityIndicator, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
 import { BotaoPrimario } from '../components/BotaoPrimario';
 import { useNotificacaoEmConstrucao } from '../contexts/NotificacaoEmConstrucaoContext';
+import { enviarNotificacao, EnvioError } from '../services/notificacoes';
 import { theme } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Envio'>;
@@ -26,22 +27,45 @@ function shake(anim: Animated.Value) {
 }
 
 export function Envio({ navigation }: Props) {
-  const { categoria, fotos, descricao, audioUri } = useNotificacaoEmConstrucao();
-  const shakeDescAnim = useRef(new Animated.Value(0)).current;
+  const { categoria, fotos, descricao, audioUri, localizacao, resetar } =
+    useNotificacaoEmConstrucao();
+
+  const shakeDescAnim              = useRef(new Animated.Value(0)).current;
   const [erroDescricao, setErroDescricao] = useState(false);
+  const [enviando, setEnviando]    = useState(false);
 
   // Limpa o erro assim que o usuário adicionar texto ou áudio
   useEffect(() => {
     if (descricao.trim() !== '' || audioUri !== null) setErroDescricao(false);
   }, [descricao, audioUri]);
 
-  function handleEnviar() {
+  async function handleEnviar() {
     if (categoria === 'outros' && descricao.trim() === '' && audioUri === null) {
       shake(shakeDescAnim);
       setErroDescricao(true);
       return;
     }
-    navigation.navigate('ConfirmacaoEnviada', { id: 1 });
+
+    if (!categoria || !localizacao) return; // não deveria chegar aqui
+
+    setEnviando(true);
+    try {
+      const id = await enviarNotificacao({ categoria, fotos, descricao, audioUri, localizacao });
+      resetar();
+      navigation.replace('ConfirmacaoEnviada', { id });
+    } catch (e) {
+      // UsuarioBloqueado → silencioso (vai para fila no passo 15)
+      // FalhaUpload / FalhaCriacaoDoc → fila offline (passo 15)
+      if (e instanceof EnvioError) {
+        resetar();
+        navigation.replace('ConfirmacaoOffline');
+      } else {
+        resetar();
+        navigation.replace('ConfirmacaoOffline');
+      }
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
@@ -53,6 +77,7 @@ export function Envio({ navigation }: Props) {
       <BotaoPrimario
         label="Mais fotos"
         onPress={() => navigation.navigate('MaisFotos')}
+        disabled={enviando}
       />
 
       <Animated.View
@@ -64,21 +89,23 @@ export function Envio({ navigation }: Props) {
             setErroDescricao(false);
             navigation.navigate('Descricao');
           }}
+          disabled={enviando}
         />
       </Animated.View>
       {erroDescricao && (
         <Text style={styles.erroDescricao}>Descreva o problema</Text>
       )}
 
-      <BotaoPrimario
-        label="[Enviar] → Confirmação enviada"
-        onPress={handleEnviar}
-        tamanho="grande"
-      />
-      <BotaoPrimario
-        label="[Enviar offline] → Confirmação offline"
-        onPress={() => navigation.navigate('ConfirmacaoOffline')}
-      />
+      {enviando
+        ? <ActivityIndicator color={theme.cores.primaria} size="large" />
+        : (
+          <BotaoPrimario
+            label="Enviar"
+            onPress={handleEnviar}
+            tamanho="grande"
+          />
+        )
+      }
     </View>
   );
 }

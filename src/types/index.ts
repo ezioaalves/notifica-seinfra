@@ -30,6 +30,15 @@ export type GravacaoResultado = {
   duracaoMs: number;
 };
 
+// Dados completos prontos para envio (categoria e localizacao garantidamente não-nulos)
+export type NotificacaoEmConstrucao = {
+  categoria: Categoria;
+  fotos: FotoComprimida[];
+  descricao: string;
+  audioUri: string | null;
+  localizacao: Localizacao;
+};
+
 export type Categoria = 'buraco' | 'iluminacao' | 'esgoto' | 'limpeza' | 'animais' | 'outros';
 
 // String crua vinda do servidor (ADR-06). Único valor local: 'Aguardando envio'.
