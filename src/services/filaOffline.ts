@@ -94,7 +94,8 @@ async function enviarItem(item: NotificacaoLocal): Promise<void> {
   if (!uid) throw new Error('sem autenticação');
 
   const bloqueadoSnap = await getDoc(doc(db, 'bloqueados', uid));
-  if (bloqueadoSnap.exists()) return; // silencioso (ADR-06)
+  // Throw mantém o item na fila para sempre (ADR-06: bloqueio silencioso)
+  if (bloqueadoSnap.exists()) throw new Error('bloqueado');
 
   const id = await obterProximoId();
 
