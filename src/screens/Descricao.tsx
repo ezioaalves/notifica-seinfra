@@ -104,6 +104,12 @@ export function Descricao({ navigation }: Props) {
     ? `Parar gravação  ${formatarTempo(segundos)}`
     : audioUri ? 'Regravar áudio' : 'Gravar áudio';
 
+  const labelAudioA11y = gravando
+    ? `Parar gravação de áudio. Decorrido ${formatarTempo(segundos)}`
+    : audioUri
+      ? 'Regravar áudio. Áudio já gravado'
+      : 'Gravar áudio. Até 60 segundos';
+
   return (
     <View style={styles.tela}>
       <View style={styles.header}>
@@ -128,6 +134,8 @@ export function Descricao({ navigation }: Props) {
           multiline
           textAlignVertical="top"
           maxLength={LIMITE_TEXTO}
+          accessibilityLabel="Descrição textual do problema"
+          accessibilityHint={`Máximo de ${LIMITE_TEXTO} caracteres`}
         />
         <Text style={styles.contador}>{texto.length}/{LIMITE_TEXTO}</Text>
       </View>
@@ -143,6 +151,8 @@ export function Descricao({ navigation }: Props) {
           style={[styles.botaoAudio, gravando && styles.botaoAudioGravando]}
           onPress={handleBotaoAudio}
           accessibilityRole="button"
+          accessibilityLabel={labelAudioA11y}
+          accessibilityState={{ selected: gravando }}
         >
           <Text style={[styles.botaoAudioTexto, gravando && styles.botaoAudioTextoGravando]}>
             {labelAudio}

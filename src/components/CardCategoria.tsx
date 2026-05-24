@@ -62,7 +62,8 @@ export function CardCategoria({ categoria, onPress }: Props) {
       onPressIn={animarPressIn}
       onPressOut={animarPressOut}
       accessibilityRole="button"
-      accessibilityLabel={`Categoria ${NOMES[categoria]}`}
+      accessibilityLabel={NOMES[categoria]}
+      accessibilityHint="Toque para fotografar e enviar"
       style={styles.pressable}
     >
       <Animated.View

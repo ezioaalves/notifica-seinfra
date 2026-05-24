@@ -95,6 +95,7 @@ export function Envio({ navigation }: Props) {
         label="Mais fotos"
         onPress={() => navigation.navigate('MaisFotos')}
         disabled={enviando}
+        accessibilityHint="Abre a tela para adicionar ou remover fotos"
       />
 
       <Animated.View
@@ -107,6 +108,7 @@ export function Envio({ navigation }: Props) {
             navigation.navigate('Descricao');
           }}
           disabled={enviando}
+          accessibilityHint="Abre a tela para escrever ou gravar uma descrição do problema"
         />
       </Animated.View>
       {erroDescricao && (
@@ -120,6 +122,7 @@ export function Envio({ navigation }: Props) {
             label="Enviar"
             onPress={handleEnviar}
             tamanho="grande"
+            accessibilityHint="Envia a notificação para a prefeitura"
           />
         )
       }

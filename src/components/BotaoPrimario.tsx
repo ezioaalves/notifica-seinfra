@@ -8,6 +8,7 @@ type Props = {
   tamanho?: 'padrao' | 'grande';
   disabled?: boolean;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
 };
 
 export function BotaoPrimario({
@@ -16,6 +17,7 @@ export function BotaoPrimario({
   tamanho = 'padrao',
   disabled = false,
   accessibilityLabel,
+  accessibilityHint,
 }: Props) {
   const escala = useRef(new Animated.Value(1)).current;
   const opacidade = useRef(new Animated.Value(1)).current;
@@ -44,6 +46,7 @@ export function BotaoPrimario({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
     >
       <Animated.View
         style={[

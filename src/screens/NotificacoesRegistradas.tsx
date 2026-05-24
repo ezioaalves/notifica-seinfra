@@ -171,7 +171,13 @@ export function NotificacoesRegistradas({ navigation }: Props) {
     <View style={styles.container}>
       {/* Header azul */}
       <View style={[styles.header, { paddingTop: insets.top + theme.espacamento.sm }]}>
-        <Pressable onPress={() => navigation.goBack()} style={styles.botaoVoltar}>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          style={styles.botaoVoltar}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+          accessibilityHint="Volta para a tela anterior"
+        >
           <Text style={styles.setaVoltar}>←</Text>
         </Pressable>
         <Text style={styles.headerTitulo}>Notificações registradas</Text>
@@ -198,6 +204,9 @@ export function NotificacoesRegistradas({ navigation }: Props) {
       <Pressable
         style={[styles.botaoBuscar, { marginBottom: insets.bottom + theme.espacamento.md }]}
         onPress={abrirModal}
+        accessibilityRole="button"
+        accessibilityLabel="Buscar por número de protocolo"
+        accessibilityHint="Abre campo para adicionar um número manualmente"
       >
         <Text style={styles.botaoBuscarTexto}>+ Buscar por ID</Text>
       </Pressable>
@@ -223,6 +232,8 @@ export function NotificacoesRegistradas({ navigation }: Props) {
               value={idModal}
               onChangeText={t => { setIdModal(t); setErroModal(''); }}
               autoFocus
+              accessibilityLabel="Número de protocolo da notificação"
+              accessibilityHint="Digite o número que foi exibido na tela de confirmação"
             />
             {erroModal !== '' && (
               <Text style={styles.modalErro}>{erroModal}</Text>
@@ -231,10 +242,17 @@ export function NotificacoesRegistradas({ navigation }: Props) {
               <Pressable
                 onPress={() => setModalVisivel(false)}
                 style={styles.modalCancelar}
+                accessibilityRole="button"
+                accessibilityLabel="Cancelar busca"
               >
                 <Text style={styles.modalCancelarTexto}>Cancelar</Text>
               </Pressable>
-              <Pressable onPress={confirmarModal} style={styles.modalConfirmar}>
+              <Pressable
+                onPress={confirmarModal}
+                style={styles.modalConfirmar}
+                accessibilityRole="button"
+                accessibilityLabel="Adicionar número à lista"
+              >
                 <Text style={styles.modalConfirmarTexto}>Adicionar</Text>
               </Pressable>
             </View>

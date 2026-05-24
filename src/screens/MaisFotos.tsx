@@ -67,14 +67,20 @@ export function MaisFotos({ navigation }: Props) {
         contentContainerStyle={styles.carrossel}
         showsHorizontalScrollIndicator={false}
       >
-        {fotos.map(foto => (
+        {fotos.map((foto, index) => (
           <View key={foto.uri} style={styles.card}>
-            <Image source={{ uri: foto.uri }} style={styles.imagem} resizeMode="cover" />
+            <Image
+              source={{ uri: foto.uri }}
+              style={styles.imagem}
+              resizeMode="cover"
+              accessible={false}
+            />
             <Pressable
               style={styles.botaoExcluir}
               onPress={() => handleExcluir(foto.uri)}
               accessibilityRole="button"
-              accessibilityLabel="Excluir foto"
+              accessibilityLabel={`Excluir foto ${index + 1}`}
+              accessibilityHint="Abre confirmação antes de excluir"
               hitSlop={8}
             >
               <Text style={styles.botaoExcluirTexto}>×</Text>
@@ -89,6 +95,7 @@ export function MaisFotos({ navigation }: Props) {
               onPress={handleAdicionar}
               accessibilityRole="button"
               accessibilityLabel="Adicionar foto"
+              accessibilityHint="Abre a câmera para tirar uma nova foto"
             >
               <Text style={styles.cardAdicionarMais}>+</Text>
               <Text style={styles.cardAdicionarLabel}>adicionar</Text>

@@ -73,6 +73,7 @@ export function Inicial({ navigation }: Props) {
           onPress={() => navigation.navigate('NotificacoesRegistradas')}
           accessibilityRole="button"
           accessibilityLabel="Notificações registradas"
+          accessibilityHint="Toque para ver suas notificações enviadas"
         >
           <Animated.View
             style={[

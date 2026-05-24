@@ -74,6 +74,7 @@ export function Camera({ navigation, route }: Props) {
           disabled={capturando}
           accessibilityRole="button"
           accessibilityLabel="Tirar foto"
+          accessibilityHint="Fotografa o problema para enviar à prefeitura"
         >
           {capturando
             ? <ActivityIndicator color={theme.cores.primaria} size="large" />

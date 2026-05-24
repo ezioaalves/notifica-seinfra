@@ -16,7 +16,7 @@ export function ConfirmacaoOffline({ navigation }: Props) {
 
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom + theme.espacamento.xl }]}>
-      <Svg width={96} height={96} viewBox="0 0 96 96">
+      <Svg width={96} height={96} viewBox="0 0 96 96" accessible={false}>
         <Circle cx="48" cy="48" r="48" fill={COR_PENDENTE_FUNDO} />
         <Circle cx="48" cy="48" r="46" fill="none" stroke={COR_PENDENTE} strokeWidth="3" />
         {/* Face do relógio */}
