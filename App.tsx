@@ -15,6 +15,7 @@ import { theme } from './src/theme';
 import { obterTermoAceito } from './src/utils/storage';
 import { auth } from './src/firebase';
 import { signInAnonymously } from 'firebase/auth';
+import { useConectividade } from './src/hooks/useConectividade';
 
 import { TermoDeUso }              from './src/screens/TermoDeUso';
 import { Inicial }                 from './src/screens/Inicial';
@@ -36,6 +37,9 @@ export default function App() {
   const [termoVerificado, setTermoVerificado] = useState(false);
   const [termoAceito, setTermoAceito]         = useState(false);
   const [authPronto, setAuthPronto]           = useState(false);
+
+  // Monitora conectividade e processa a fila offline quando a conexão retorna
+  useConectividade();
 
   useEffect(() => {
     obterTermoAceito()

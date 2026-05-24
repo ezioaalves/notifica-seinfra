@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, Animated, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, Animated, ActivityIndicator, StyleSheet, Alert } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
 import { BotaoPrimario } from '../components/BotaoPrimario';
 import { useNotificacaoEmConstrucao } from '../contexts/NotificacaoEmConstrucaoContext';
-import { enviarNotificacao, EnvioError } from '../services/notificacoes';
+import { enviarNotificacao } from '../services/notificacoes';
+import { adicionarAFila, FilaCheiaError } from '../services/filaOffline';
+import { useConectividade } from '../hooks/useConectividade';
 import { theme } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Envio'>;
@@ -30,6 +32,7 @@ export function Envio({ navigation }: Props) {
   const { categoria, fotos, descricao, audioUri, localizacao, resetar } =
     useNotificacaoEmConstrucao();
 
+  const { online } = useConectividade();
   const shakeDescAnim              = useRef(new Animated.Value(0)).current;
   const [erroDescricao, setErroDescricao] = useState(false);
   const [enviando, setEnviando]    = useState(false);
@@ -49,22 +52,34 @@ export function Envio({ navigation }: Props) {
     if (!categoria || !localizacao) return; // não deveria chegar aqui
 
     setEnviando(true);
-    try {
-      const id = await enviarNotificacao({ categoria, fotos, descricao, audioUri, localizacao });
-      resetar();
-      navigation.replace('ConfirmacaoEnviada', { id });
-    } catch (e) {
-      // UsuarioBloqueado → silencioso (vai para fila no passo 15)
-      // FalhaUpload / FalhaCriacaoDoc → fila offline (passo 15)
-      if (e instanceof EnvioError) {
+    const dados = { categoria, fotos, descricao, audioUri, localizacao };
+
+    // Tenta envio direto se há internet
+    if (online) {
+      try {
+        const id = await enviarNotificacao(dados);
         resetar();
-        navigation.replace('ConfirmacaoOffline');
-      } else {
-        resetar();
-        navigation.replace('ConfirmacaoOffline');
+        navigation.replace('ConfirmacaoEnviada', { id });
+        return;
+      } catch {
+        // falha de rede ou Firebase — cai para a fila offline abaixo
       }
-    } finally {
+    }
+
+    // Sem internet ou envio falhou: enfileirar
+    try {
+      await adicionarAFila(dados);
+      resetar();
+      navigation.replace('ConfirmacaoOffline');
+    } catch (e) {
       setEnviando(false);
+      if (e instanceof FilaCheiaError) {
+        Alert.alert(
+          '',
+          'Você já enviou muitas notificações offline. Aguarde o envio da fila. Caso esteja tendo problemas, contate a SEINFRA.',
+          [{ text: 'OK', onPress: () => navigation.reset({ index: 0, routes: [{ name: 'Inicial' }] }) }],
+        );
+      }
     }
   }
 
