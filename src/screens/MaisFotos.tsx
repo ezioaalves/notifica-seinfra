@@ -10,8 +10,6 @@ import { theme } from '../theme';
 type Props = NativeStackScreenProps<RootStackParamList, 'MaisFotos'>;
 
 const LIMITE_FOTOS = 3;
-const CARD_W = 150;
-const CARD_H = 200;
 
 function shake(anim: Animated.Value) {
   anim.setValue(0);
@@ -62,47 +60,51 @@ export function MaisFotos({ navigation }: Props) {
 
       <Text style={styles.instrucao}>Toque no × para excluir uma foto</Text>
 
-      <ScrollView
-        horizontal
-        contentContainerStyle={styles.carrossel}
-        showsHorizontalScrollIndicator={false}
-      >
-        {fotos.map((foto, index) => (
-          <View key={foto.uri} style={styles.card}>
-            <Image
-              source={{ uri: foto.uri }}
-              style={styles.imagem}
-              resizeMode="cover"
-              accessible={false}
-            />
-            <Pressable
-              style={styles.botaoExcluir}
-              onPress={() => handleExcluir(foto.uri)}
-              accessibilityRole="button"
-              accessibilityLabel={`Excluir foto ${index + 1}`}
-              accessibilityHint="Abre confirmação antes de excluir"
-              hitSlop={8}
-            >
-              <Text style={styles.botaoExcluirTexto}>×</Text>
-            </Pressable>
-          </View>
-        ))}
+      <View style={styles.areaCarrossel}>
+        <ScrollView
+          horizontal
+          contentContainerStyle={styles.carrossel}
+          showsHorizontalScrollIndicator={false}
+        >
+          {fotos.map((foto, index) => (
+            <View key={foto.uri} style={styles.card}>
+              <Image
+                source={{ uri: foto.uri }}
+                style={styles.imagem}
+                resizeMode="cover"
+                accessible={false}
+              />
+              <Pressable
+                style={styles.botaoExcluir}
+                onPress={() => handleExcluir(foto.uri)}
+                accessibilityRole="button"
+                accessibilityLabel={`Excluir foto ${index + 1}`}
+                accessibilityHint="Abre confirmação antes de excluir"
+                hitSlop={8}
+              >
+                <Text style={styles.botaoExcluirTexto}>×</Text>
+              </Pressable>
+            </View>
+          ))}
 
-        {fotos.length < LIMITE_FOTOS && (
-          <Animated.View style={{ transform: [{ translateX: shakeMaisAnim }] }}>
-            <Pressable
-              style={styles.cardAdicionar}
-              onPress={handleAdicionar}
-              accessibilityRole="button"
-              accessibilityLabel="Adicionar foto"
-              accessibilityHint="Abre a câmera para tirar uma nova foto"
+          {fotos.length < LIMITE_FOTOS && (
+            <Animated.View
+              style={[styles.cardAdicionarWrapper, { transform: [{ translateX: shakeMaisAnim }] }]}
             >
-              <Text style={styles.cardAdicionarMais}>+</Text>
-              <Text style={styles.cardAdicionarLabel}>adicionar</Text>
-            </Pressable>
-          </Animated.View>
-        )}
-      </ScrollView>
+              <Pressable
+                style={styles.cardAdicionar}
+                onPress={handleAdicionar}
+                accessibilityRole="button"
+                accessibilityLabel="Adicionar foto"
+                accessibilityHint="Abre a câmera para tirar uma nova foto"
+              >
+                <Text style={styles.cardAdicionarMais}>+</Text>
+                <Text style={styles.cardAdicionarLabel}>adicionar</Text>
+              </Pressable>
+            </Animated.View>
+          )}
+        </ScrollView>
+      </View>
 
       <Text style={styles.contador}>{fotos.length} de {LIMITE_FOTOS} fotos</Text>
 
@@ -137,41 +139,47 @@ const styles = StyleSheet.create({
     marginTop: theme.espacamento.lg,
     marginBottom: theme.espacamento.md,
   },
+  areaCarrossel: {
+    flex: 1,
+  },
   carrossel: {
     paddingHorizontal: theme.espacamento.lg,
     paddingVertical: theme.espacamento.sm,
     gap: 12,
-    alignItems: 'flex-start',
+    alignItems: 'stretch',
   },
   card: {
-    width: CARD_W,
-    height: CARD_H,
+    height: '100%',
+    aspectRatio: 3 / 4,
   },
   imagem: {
-    width: CARD_W,
-    height: CARD_H,
+    width: '100%',
+    height: '100%',
     borderRadius: theme.raio.padrao,
   },
   botaoExcluir: {
     position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    top: 10,
+    right: 10,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: theme.cores.alerta,
     alignItems: 'center',
     justifyContent: 'center',
   },
   botaoExcluirTexto: {
     color: '#FFFFFF',
-    fontSize: 18,
-    lineHeight: 20,
+    fontSize: 26,
+    lineHeight: 28,
     fontFamily: 'Inter_700Bold',
   },
+  cardAdicionarWrapper: {
+    height: '100%',
+    aspectRatio: 3 / 4,
+  },
   cardAdicionar: {
-    width: CARD_W,
-    height: CARD_H,
+    flex: 1,
     borderRadius: theme.raio.padrao,
     borderWidth: 2,
     borderColor: theme.cores.primaria,
@@ -179,16 +187,16 @@ const styles = StyleSheet.create({
     backgroundColor: theme.cores.fundoSuave,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: theme.espacamento.sm,
   },
   cardAdicionarMais: {
-    fontSize: 48,
+    fontSize: 88,
     color: theme.cores.primaria,
-    lineHeight: 52,
+    lineHeight: 92,
     fontFamily: 'Inter_400Regular',
   },
   cardAdicionarLabel: {
-    fontSize: theme.fontes.pequena.size,
+    fontSize: theme.fontes.botao.size,
     fontFamily: 'Inter_600SemiBold',
     color: theme.cores.primaria,
   },
@@ -200,7 +208,6 @@ const styles = StyleSheet.create({
     color: theme.cores.textoSuave,
   },
   rodape: {
-    marginTop: 'auto',
     padding: theme.espacamento.lg,
     borderTopWidth: 1,
     borderTopColor: theme.cores.borda,

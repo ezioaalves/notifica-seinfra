@@ -19,8 +19,8 @@ const NOMES: Record<Categoria, string> = {
   outros:     'Outros',
 };
 
-const COR   = theme.cores.primaria;
-const TAMANHO = 32;
+const COR     = theme.cores.primaria;
+const TAMANHO = 48;
 
 function IconeCategoria({ categoria }: { categoria: Categoria }) {
   switch (categoria) {
@@ -79,7 +79,7 @@ export function CardCategoria({ categoria, onPress }: Props) {
 const styles = StyleSheet.create({
   pressable: {
     flex: 1,
-    height: theme.alturas.cardCategoria,
+    minHeight: theme.alturas.cardCategoria,
   },
   card: {
     flex: 1,
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.raio.padrao,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: theme.espacamento.xs,
+    gap: theme.espacamento.sm,
   },
   nome: {
     fontSize: theme.fontes.corpo.size,

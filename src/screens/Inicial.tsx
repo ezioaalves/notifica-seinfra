@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { View, Text, Pressable, Animated, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Animated, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -45,9 +45,8 @@ export function Inicial({ navigation }: Props) {
         <Text style={styles.headerTitulo}>Notificar problema</Text>
       </View>
 
-      <ScrollView
-        contentContainerStyle={[styles.conteudo, { paddingBottom: insets.bottom + theme.espacamento.xl }]}
-        showsVerticalScrollIndicator={false}
+      <View
+        style={[styles.conteudo, { paddingBottom: insets.bottom + theme.espacamento.md }]}
       >
         <Text style={styles.instrucao}>Toque na categoria do problema</Text>
 
@@ -86,7 +85,7 @@ export function Inicial({ navigation }: Props) {
         </Pressable>
 
         <Text style={styles.rodape}>{RODAPE}</Text>
-      </ScrollView>
+      </View>
     </View>
   );
 }
@@ -109,6 +108,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   conteudo: {
+    flex: 1,
     padding: theme.espacamento.lg,
     gap: theme.espacamento.md,
   },
@@ -119,9 +119,11 @@ const styles = StyleSheet.create({
     marginBottom: theme.espacamento.sm,
   },
   grade: {
+    flex: 1,
     gap: 12,
   },
   linha: {
+    flex: 1,
     flexDirection: 'row',
     gap: 12,
   },

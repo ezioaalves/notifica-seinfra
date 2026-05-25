@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Pressable, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
 import { theme } from '../theme';
@@ -12,10 +13,11 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Camera'>;
 
 export function Camera({ navigation, route }: Props) {
   const { categoria, modoAdicionar } = route.params;
+  const insets                          = useSafeAreaInsets();
   const cameraRef                       = useRef<CameraView>(null);
   const [permissao, solicitarPermissao] = useCameraPermissions();
   const [capturando, setCapturando]     = useState(false);
-  const { setCategoria, adicionarFoto, setLocalizacao } = useNotificacaoEmConstrucao();
+  const { setCategoria, adicionarFoto, setLocalizacao, resetar } = useNotificacaoEmConstrucao();
 
   useEffect(() => {
     async function pedirPermissao() {
@@ -48,6 +50,7 @@ export function Camera({ navigation, route }: Props) {
           obterLocalizacao(),
         ]);
         if (localizacao === null) return; // alerta já foi mostrado pelo serviço
+        resetar();
         setCategoria(categoria);
         adicionarFoto(comprimida);
         setLocalizacao(localizacao);
@@ -67,7 +70,12 @@ export function Camera({ navigation, route }: Props) {
   return (
     <View style={styles.tela}>
       <CameraView ref={cameraRef} style={styles.camera} facing="back" />
-      <View style={styles.controles}>
+      <View
+        style={[
+          styles.controles,
+          { paddingBottom: insets.bottom + theme.espacamento.lg },
+        ]}
+      >
         <Pressable
           style={[styles.botaoCaptura, capturando && styles.desabilitado]}
           onPress={tirarFoto}
@@ -99,7 +107,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: 120,
+    paddingTop: theme.espacamento.lg,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(0,0,0,0.4)',

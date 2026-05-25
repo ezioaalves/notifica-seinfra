@@ -4,9 +4,9 @@ import {
   StyleSheet, Alert, Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Mic, Square } from 'lucide-react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
-import { BotaoPrimario } from '../components/BotaoPrimario';
 import { useNotificacaoEmConstrucao } from '../contexts/NotificacaoEmConstrucaoContext';
 import { iniciarGravacao, pararGravacao } from '../services/audio';
 import { theme } from '../theme';
@@ -101,8 +101,8 @@ export function Descricao({ navigation }: Props) {
   }
 
   const labelAudio = gravando
-    ? `Parar gravação  ${formatarTempo(segundos)}`
-    : audioUri ? 'Regravar áudio' : 'Gravar áudio';
+    ? 'Parar'
+    : audioUri ? 'Regravar' : 'Gravar';
 
   const labelAudioA11y = gravando
     ? `Parar gravação de áudio. Decorrido ${formatarTempo(segundos)}`
@@ -154,12 +154,27 @@ export function Descricao({ navigation }: Props) {
           accessibilityLabel={labelAudioA11y}
           accessibilityState={{ selected: gravando }}
         >
-          <Text style={[styles.botaoAudioTexto, gravando && styles.botaoAudioTextoGravando]}>
+          {gravando
+            ? <Square size={20} color={theme.cores.alerta} fill={theme.cores.alerta} />
+            : <Mic size={20} color={theme.cores.primaria} />
+          }
+          <Text
+            style={[styles.botaoAudioTexto, gravando && styles.botaoAudioTextoGravando]}
+            numberOfLines={1}
+          >
             {labelAudio}
           </Text>
         </Pressable>
 
-        <BotaoPrimario label="OK" onPress={handleOK} tamanho="grande" />
+        <Pressable
+          style={styles.botaoOK}
+          onPress={handleOK}
+          accessibilityRole="button"
+          accessibilityLabel="OK"
+          accessibilityHint="Salva a descrição e volta para a tela de envio"
+        >
+          <Text style={styles.botaoOKTexto}>OK</Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -226,28 +241,48 @@ const styles = StyleSheet.create({
     color: theme.cores.alerta,
   },
   botoes: {
+    flexDirection: 'row',
     padding: theme.espacamento.lg,
     gap: theme.espacamento.md,
     borderTopWidth: 1,
     borderTopColor: theme.cores.borda,
   },
   botaoAudio: {
+    flex: 1,
     height: theme.alturas.botao,
+    flexDirection: 'row',
     borderWidth: 2,
     borderColor: theme.cores.primaria,
     borderRadius: theme.raio.padrao,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: theme.espacamento.sm,
+    paddingHorizontal: theme.espacamento.sm,
   },
   botaoAudioGravando: {
     borderColor: theme.cores.alerta,
   },
   botaoAudioTexto: {
-    fontSize: theme.fontes.botao.size,
+    fontSize: theme.fontes.corpo.size,
     fontFamily: 'Inter_600SemiBold',
     color: theme.cores.primaria,
+    flexShrink: 1,
   },
   botaoAudioTextoGravando: {
     color: theme.cores.alerta,
+  },
+  botaoOK: {
+    flex: 1,
+    height: theme.alturas.botao,
+    backgroundColor: theme.cores.primaria,
+    borderRadius: theme.raio.padrao,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  botaoOKTexto: {
+    color: '#FFFFFF',
+    fontSize: theme.fontes.botao.size,
+    fontWeight: theme.fontes.botao.weight,
+    fontFamily: 'Inter_600SemiBold',
   },
 });

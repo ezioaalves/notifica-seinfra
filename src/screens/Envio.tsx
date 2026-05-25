@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, Animated, ActivityIndicator, StyleSheet, Alert } from 'react-native';
+import {
+  View, Text, Image, Animated, ActivityIndicator,
+  Pressable, StyleSheet, Alert,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Plus, FileText, MapPin } from 'lucide-react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { RootStackParamList } from '../types';
+import type { RootStackParamList, Categoria } from '../types';
 import { BotaoPrimario } from '../components/BotaoPrimario';
 import { useNotificacaoEmConstrucao } from '../contexts/NotificacaoEmConstrucaoContext';
 import { enviarNotificacao } from '../services/notificacoes';
@@ -10,6 +15,15 @@ import { useConectividade } from '../hooks/useConectividade';
 import { theme } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Envio'>;
+
+const NOME_CATEGORIA: Record<Categoria, string> = {
+  buraco:     'Buraco',
+  iluminacao: 'Iluminação',
+  esgoto:     'Esgoto',
+  limpeza:    'Limpeza',
+  animais:    'Animais',
+  outros:     'Outros',
+};
 
 // 5 oscilações de 8 dp em 400 ms (arquitetura seção 5.3)
 function shake(anim: Animated.Value) {
@@ -29,15 +43,15 @@ function shake(anim: Animated.Value) {
 }
 
 export function Envio({ navigation }: Props) {
+  const insets = useSafeAreaInsets();
   const { categoria, fotos, descricao, audioUri, localizacao, resetar } =
     useNotificacaoEmConstrucao();
 
   const { online } = useConectividade();
-  const shakeDescAnim              = useRef(new Animated.Value(0)).current;
+  const shakeDescAnim                     = useRef(new Animated.Value(0)).current;
   const [erroDescricao, setErroDescricao] = useState(false);
-  const [enviando, setEnviando]    = useState(false);
+  const [enviando, setEnviando]           = useState(false);
 
-  // Limpa o erro assim que o usuário adicionar texto ou áudio
   useEffect(() => {
     if (descricao.trim() !== '' || audioUri !== null) setErroDescricao(false);
   }, [descricao, audioUri]);
@@ -54,7 +68,6 @@ export function Envio({ navigation }: Props) {
     setEnviando(true);
     const dados = { categoria, fotos, descricao, audioUri, localizacao };
 
-    // Tenta envio direto se há internet
     if (online) {
       try {
         const id = await enviarNotificacao(dados);
@@ -66,7 +79,6 @@ export function Envio({ navigation }: Props) {
       }
     }
 
-    // Sem internet ou envio falhou: enfileirar
     try {
       await adicionarAFila(dados);
       resetar();
@@ -85,78 +97,240 @@ export function Envio({ navigation }: Props) {
     }
   }
 
+  const temDescricao = descricao.trim() !== '' || audioUri !== null;
+  const corDescricao = erroDescricao ? theme.cores.alerta : theme.cores.primaria;
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.nome}>Envio</Text>
-      <Text style={styles.param}>categoria: {categoria}</Text>
-      <Text style={styles.param}>{fotos.length} foto(s)</Text>
+    <View style={styles.tela}>
+      <View style={[styles.header, { paddingTop: insets.top + theme.espacamento.sm }]}>
+        <Text style={styles.headerTitulo}>
+          {categoria ? NOME_CATEGORIA[categoria] : ''}
+        </Text>
+      </View>
 
-      <BotaoPrimario
-        label="Mais fotos"
-        onPress={() => navigation.navigate('MaisFotos')}
-        disabled={enviando}
-        accessibilityHint="Abre a tela para adicionar ou remover fotos"
-      />
+      <View style={[styles.conteudo, { paddingBottom: insets.bottom + theme.espacamento.md }]}>
+        {fotos.length > 0 && (
+          <View style={styles.thumbnail}>
+            <Image
+              source={{ uri: fotos[0].uri }}
+              style={styles.thumbnailImagem}
+              resizeMode="cover"
+              accessible={false}
+            />
+            {fotos.length > 1 && (
+              <View style={styles.thumbnailBadge}>
+                <Text style={styles.thumbnailBadgeTexto}>{fotos.length}/3</Text>
+              </View>
+            )}
+          </View>
+        )}
 
-      <Animated.View
-        style={[styles.larguraTotal, { transform: [{ translateX: shakeDescAnim }] }]}
-      >
-        <BotaoPrimario
-          label="Adicionar descrição"
-          onPress={() => {
-            setErroDescricao(false);
-            navigation.navigate('Descricao');
-          }}
-          disabled={enviando}
-          accessibilityHint="Abre a tela para escrever ou gravar uma descrição do problema"
-        />
-      </Animated.View>
-      {erroDescricao && (
-        <Text style={styles.erroDescricao}>Descreva o problema</Text>
-      )}
+        <View style={styles.localizacaoContainer}>
+          <MapPin size={18} color={theme.cores.textoSuave} />
+          <Text style={styles.localizacaoTexto}>
+            Localização capturada automaticamente
+          </Text>
+        </View>
 
-      {enviando
-        ? <ActivityIndicator color={theme.cores.primaria} size="large" />
-        : (
+        <View style={styles.opcoes}>
+          <Pressable
+            style={styles.opcaoCard}
+            onPress={() => navigation.navigate('MaisFotos')}
+            disabled={enviando}
+            accessibilityRole="button"
+            accessibilityLabel="Mais fotos"
+            accessibilityHint="Abre a tela para adicionar ou remover fotos"
+          >
+            <Plus size={40} color={theme.cores.primaria} />
+            <Text style={styles.opcaoTitulo}>Mais fotos</Text>
+            <Text style={styles.opcaoDica}>(opcional)</Text>
+          </Pressable>
+
+          <Animated.View
+            style={[styles.opcaoWrapper, { transform: [{ translateX: shakeDescAnim }] }]}
+          >
+            <Pressable
+              style={[styles.opcaoCard, erroDescricao && styles.opcaoCardErro]}
+              onPress={() => {
+                setErroDescricao(false);
+                navigation.navigate('Descricao');
+              }}
+              disabled={enviando}
+              accessibilityRole="button"
+              accessibilityLabel="Adicionar descrição"
+              accessibilityHint="Abre a tela para escrever ou gravar uma descrição do problema"
+            >
+              <FileText size={40} color={corDescricao} />
+              <Text style={[styles.opcaoTitulo, erroDescricao && styles.opcaoTituloErro]}>
+                Descrição
+              </Text>
+              <Text style={[styles.opcaoDica, erroDescricao && styles.opcaoDicaErro]}>
+                {erroDescricao ? 'OBRIGATÓRIA' : temDescricao ? '✓ preenchida' : '(opcional)'}
+              </Text>
+            </Pressable>
+          </Animated.View>
+        </View>
+
+        {erroDescricao && (
+          <Text style={styles.erroDescricao}>Descreva o problema</Text>
+        )}
+
+        <View style={styles.divisor} />
+
+        {enviando ? (
+          <View style={styles.botaoPlaceholder}>
+            <ActivityIndicator color={theme.cores.primaria} size="large" />
+          </View>
+        ) : (
           <BotaoPrimario
-            label="Enviar"
+            label="ENVIAR NOTIFICAÇÃO"
             onPress={handleEnviar}
             tamanho="grande"
             accessibilityHint="Envia a notificação para a prefeitura"
           />
-        )
-      }
+        )}
+
+        <Pressable
+          onPress={() => {
+            resetar();
+            navigation.reset({ index: 0, routes: [{ name: 'Inicial' }] });
+          }}
+          disabled={enviando}
+          style={styles.linkVoltar}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar ao início"
+          accessibilityHint="Descarta esta notificação e volta para a tela inicial"
+          hitSlop={8}
+        >
+          <Text style={styles.linkVoltarTexto}>← Voltar ao início</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  tela: {
     flex: 1,
     backgroundColor: theme.cores.fundo,
+  },
+  header: {
+    backgroundColor: theme.cores.primaria,
+    paddingHorizontal: theme.espacamento.lg,
+    paddingBottom: theme.espacamento.md,
     alignItems: 'center',
-    justifyContent: 'center',
+  },
+  headerTitulo: {
+    fontSize: theme.fontes.subtitulo.size,
+    fontWeight: theme.fontes.subtitulo.weight,
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+  },
+  conteudo: {
+    flex: 1,
     padding: theme.espacamento.lg,
     gap: theme.espacamento.md,
   },
-  larguraTotal: {
+  thumbnail: {
+    flex: 1,
     width: '100%',
+    minHeight: 180,
+    borderRadius: theme.raio.padrao,
+    backgroundColor: theme.cores.fundoSuave,
+    overflow: 'hidden',
   },
-  nome: {
-    fontSize: theme.fontes.titulo.size,
-    fontWeight: theme.fontes.titulo.weight,
-    fontFamily: 'Inter_700Bold',
-    color: theme.cores.primaria,
+  thumbnailImagem: {
+    width: '100%',
+    height: '100%',
   },
-  param: {
+  thumbnailBadge: {
+    position: 'absolute',
+    bottom: theme.espacamento.sm,
+    right: theme.espacamento.sm,
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    borderRadius: 12,
+    paddingHorizontal: theme.espacamento.sm,
+    paddingVertical: 2,
+  },
+  thumbnailBadgeTexto: {
+    color: '#FFFFFF',
+    fontSize: theme.fontes.pequena.size,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  localizacaoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.espacamento.sm,
+  },
+  localizacaoTexto: {
     fontSize: theme.fontes.pequena.size,
     fontFamily: 'Inter_400Regular',
     color: theme.cores.textoSuave,
+  },
+  opcoes: {
+    flexDirection: 'row',
+    gap: theme.espacamento.md,
+  },
+  opcaoWrapper: {
+    flex: 1,
+  },
+  opcaoCard: {
+    flex: 1,
+    minHeight: 120,
+    backgroundColor: theme.cores.fundoSuave,
+    borderWidth: 1,
+    borderColor: theme.cores.borda,
+    borderRadius: theme.raio.padrao,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: theme.espacamento.md,
+    gap: theme.espacamento.xs,
+  },
+  opcaoCardErro: {
+    borderColor: theme.cores.alerta,
+    borderWidth: 2,
+  },
+  opcaoTitulo: {
+    fontSize: theme.fontes.corpo.size,
+    fontFamily: 'Inter_600SemiBold',
+    color: theme.cores.primaria,
+  },
+  opcaoTituloErro: {
+    color: theme.cores.alerta,
+    fontFamily: 'Inter_700Bold',
+  },
+  opcaoDica: {
+    fontSize: theme.fontes.pequena.size,
+    fontFamily: 'Inter_400Regular',
+    color: theme.cores.textoSuave,
+  },
+  opcaoDicaErro: {
+    color: theme.cores.alerta,
+    fontFamily: 'Inter_600SemiBold',
   },
   erroDescricao: {
     fontSize: theme.fontes.corpo.size,
     fontFamily: 'Inter_400Regular',
     color: theme.cores.alerta,
-    alignSelf: 'flex-start',
+    textAlign: 'center',
+  },
+  divisor: {
+    height: 1,
+    backgroundColor: theme.cores.borda,
+    marginVertical: theme.espacamento.xs,
+  },
+  botaoPlaceholder: {
+    height: theme.alturas.botaoGrande,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  linkVoltar: {
+    alignSelf: 'center',
+    paddingVertical: theme.espacamento.sm,
+  },
+  linkVoltarTexto: {
+    fontSize: theme.fontes.corpo.size,
+    fontFamily: 'Inter_400Regular',
+    color: theme.cores.textoSuave,
   },
 });
