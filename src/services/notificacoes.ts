@@ -48,7 +48,7 @@ export async function enviarNotificacao(
   const uid = auth.currentUser?.uid;
   if (!uid) throw new EnvioError({ tipo: 'FalhaCriacaoDoc', causa: 'sem autenticação' });
 
-  // 1. Verificar bloqueio (silencioso — ADR em arquitetura seção 7.2)
+  // 1. Verificar bloqueio (silencioso)
   const bloqueadoSnap = await getDoc(doc(db, 'bloqueados', uid));
   if (bloqueadoSnap.exists()) {
     throw new EnvioError({ tipo: 'UsuarioBloqueado' });

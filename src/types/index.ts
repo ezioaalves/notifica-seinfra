@@ -41,10 +41,10 @@ export type NotificacaoEmConstrucao = {
 
 export type Categoria = 'buraco' | 'iluminacao' | 'esgoto' | 'limpeza' | 'animais' | 'outros';
 
-// String crua vinda do servidor (ADR-06). Único valor local: 'Aguardando envio'.
+// String crua vinda do servidor. Único valor local: 'Aguardando envio'.
 export type Status = string;
 
-// Documento na coleção `notificacoes` do Firestore (arquitetura seção 3.1)
+// Documento na coleção `notificacoes` do Firestore.
 export type Notificacao = {
   id: number;
   uid: string;
@@ -58,7 +58,7 @@ export type Notificacao = {
   atualizada_em: Timestamp;
 };
 
-// Notificação em fila offline no AsyncStorage (arquitetura seção 5.4 + ADR-07)
+// Notificação em fila offline no AsyncStorage.
 // Mídia em base64 porque ainda não foi enviada ao Storage.
 // ID é null até o envio ser confirmado.
 export type NotificacaoLocal = {

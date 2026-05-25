@@ -3,7 +3,7 @@ import { File } from 'expo-file-system';
 import type { FotoComprimida } from '../types';
 
 // Redimensiona para no máximo 1280px de largura e comprime para JPEG 70%.
-// Alvo: 300–500 KB conforme ADR-04.
+// Alvo: 300–500 KB.
 export async function comprimirImagem(uri: string): Promise<FotoComprimida> {
   const tamanhoOriginal = new File(uri).size;
 

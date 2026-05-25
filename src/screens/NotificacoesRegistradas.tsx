@@ -35,7 +35,7 @@ const NOME_CATEGORIA: Record<Categoria, string> = {
   outros:     'Outros',
 };
 
-// Mapa tipado de status → cor do badge (ADR-06: status crus, desconhecidos usam padrão)
+// Mapa tipado de status → cor do badge (status crus, desconhecidos usam padrão)
 const COR_STATUS: Readonly<Record<string, string>> = {
   'Aguardando envio': '#E65100',
   'Em análise':       '#777777',

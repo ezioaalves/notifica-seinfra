@@ -15,7 +15,6 @@ const LINHAS: [Categoria, Categoria][] = [
   ['animais', 'outros'],
 ];
 
-// Microcopy literal — docs/arquitetura.md seção 6.2
 const RODAPE = 'Você é responsável pelas fotos que envia.';
 
 export function Inicial({ navigation }: Props) {

@@ -8,7 +8,6 @@ import { theme } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TermoDeUso'>;
 
-// Microcopy literal — docs/arquitetura.md seção 6.1
 const PARAGRAFOS = [
   'Bem-vindo ao app de notificações da SEINFRA.',
   'Este aplicativo permite que você informe à prefeitura problemas como buracos, iluminação, esgoto, limpeza e animais soltos. Você precisa enviar pelo menos uma foto e a localização do problema.',

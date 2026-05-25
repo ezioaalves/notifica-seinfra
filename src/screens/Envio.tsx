@@ -25,7 +25,7 @@ const NOME_CATEGORIA: Record<Categoria, string> = {
   outros:     'Outros',
 };
 
-// 5 oscilações de 8 dp em 400 ms (arquitetura seção 5.3)
+// 5 oscilações de 8 dp em 400 ms
 function shake(anim: Animated.Value) {
   anim.setValue(0);
   Animated.sequence([
