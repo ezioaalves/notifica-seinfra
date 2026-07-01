@@ -15,8 +15,12 @@ export async function iniciarGravacao(): Promise<void> {
   gravacaoAtiva = recording;
 }
 
-export async function pararGravacao(): Promise<GravacaoResultado> {
-  if (!gravacaoAtiva) throw new Error('nenhuma_gravacao_ativa');
+export function gravacaoEstaAtiva(): boolean {
+  return gravacaoAtiva !== null;
+}
+
+export async function pararGravacao(): Promise<GravacaoResultado | null> {
+  if (!gravacaoAtiva) return null;
 
   const status = await gravacaoAtiva.stopAndUnloadAsync();
   const uri    = gravacaoAtiva.getURI() ?? '';

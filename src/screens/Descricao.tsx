@@ -8,7 +8,7 @@ import { Mic, Square } from 'lucide-react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
 import { useNotificacaoEmConstrucao } from '../contexts/NotificacaoEmConstrucaoContext';
-import { iniciarGravacao, pararGravacao } from '../services/audio';
+import { iniciarGravacao, pararGravacao, gravacaoEstaAtiva } from '../services/audio';
 import { theme } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Descricao'>;
@@ -36,8 +36,42 @@ export function Descricao({ navigation }: Props) {
     return () => {
       if (timerRef.current)    clearInterval(timerRef.current);
       if (autoStopRef.current) clearTimeout(autoStopRef.current);
+      if (gravacaoEstaAtiva()) pararGravacao().catch(() => {});
     };
   }, []);
+
+  useEffect(() => {
+    const unsub = navigation.addListener('beforeRemove', (e) => {
+      if (!gravando) return;
+      e.preventDefault();
+
+      if (timerRef.current)    { clearInterval(timerRef.current);   timerRef.current    = null; }
+      if (autoStopRef.current) { clearTimeout(autoStopRef.current); autoStopRef.current = null; }
+
+      pararGravacao()
+        .catch(() => {})
+        .finally(() => {
+          setGravando(false);
+          setSegundos(0);
+          Alert.alert(
+            'Cancelar áudio?',
+            'Se sair agora, o áudio gravado será apagado.',
+            [
+              { text: 'Voltar à gravação', style: 'cancel' },
+              {
+                text: 'Sim, cancelar',
+                style: 'destructive',
+                onPress: () => {
+                  setAudio(null);
+                  navigation.dispatch(e.data.action);
+                },
+              },
+            ],
+          );
+        });
+    });
+    return unsub;
+  }, [gravando, navigation]);
 
   async function encerrarGravacao() {
     if (timerRef.current)    { clearInterval(timerRef.current);   timerRef.current    = null; }
@@ -45,7 +79,7 @@ export function Descricao({ navigation }: Props) {
     setGravando(false);
     try {
       const resultado = await pararGravacao();
-      setAudio(resultado.uri);
+      if (resultado) setAudio(resultado.uri);
     } catch { /* ignore */ }
   }
 
